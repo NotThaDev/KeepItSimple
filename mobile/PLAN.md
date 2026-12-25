@@ -124,7 +124,7 @@ Branch `feature/mobile-plan`, base `main`.
 Branch `feature/mobile-base`.
 
 1. Create the iOS project: `flutter create --platforms=ios --org com.notthadev --project-name keepitsimple mobile`. Set the name, icon and local network text.
-2. Add the theme, Geist, category colours, donut, card, header and bottom bar. PR 2 and PR 3 both need them and are built in parallel. The three tabs show an empty state.
+2. Add the theme, Geist, categories, donut, card, header and bottom bar. PR 2 and PR 3 both need them and are built in parallel. The three tabs show an empty state.
 3. Add the HTTP client and session rules above.
 4. Add the login screen with the server address and the HTTP warning, and logout. The user agent contains `iPhone`, so the Sessions page lists the device as iOS.
 5. Add `.github/workflows/mobile.yml` (`flutter analyze`, `flutter test`), the `pub` entry in Dependabot and a README section.

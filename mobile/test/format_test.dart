@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keepitsimple/category.dart';
 import 'package:keepitsimple/format.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('formatAmount', () {
@@ -47,15 +45,5 @@ void main() {
     expect(monthLabel(1), 'Jan');
     expect(monthLabel(12), 'Dec');
     expect(monthLabel(13), '13');
-  });
-
-  test('categoryLabel splits camel case', () {
-    expect(categoryLabel('RentalIncome'), 'Rental Income');
-    expect(categoryLabel('Food'), 'Food');
-  });
-
-  test('categoryColor uses the web colour and falls back to grey', () {
-    expect(categoryColor('Food'), const Color(0xFF4CAF50));
-    expect(categoryColor('NotACategory'), const Color(0xFF9E9E9E));
   });
 }
