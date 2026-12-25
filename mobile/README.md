@@ -31,4 +31,4 @@ flutter test
 - `lib/models/`: API models
 - `lib/pages/`: screens
 - `lib/widgets/`: shared UI
-- `lib/theme.dart`, `lib/category.dart`: colours, copied from the web app
+- `lib/theme.dart`: colours, copied from the web app

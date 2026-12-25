@@ -65,7 +65,8 @@ export function RuleActionsMenu({
 
   return (
     <>
-      <DropdownMenu>
+      {/* Not modal: a modal menu that opens a drawer leaves the page unclickable after it closes. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label="Open actions">
             <EllipsisVertical />

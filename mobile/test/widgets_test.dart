@@ -6,6 +6,7 @@ import 'package:keepitsimple/widgets/app_button.dart';
 import 'package:keepitsimple/widgets/app_card.dart';
 import 'package:keepitsimple/widgets/app_header.dart';
 import 'package:keepitsimple/widgets/bottom_nav.dart';
+import 'package:keepitsimple/models/category.dart';
 import 'package:keepitsimple/widgets/category_donut_card.dart';
 import 'package:keepitsimple/widgets/empty_state.dart';
 import 'package:keepitsimple/widgets/pager.dart';
@@ -147,9 +148,9 @@ void main() {
         brightness,
         const CategoryDonutCard(
           categories: [
-            (category: 'Food', total: -100),
-            (category: 'Rent', total: 0),
-            (category: 'RentalIncome', total: 50),
+            (category: Category(id: 1, key: 'Food', name: 'Food', color: Color(0xFF4CAF50), icon: ''), total: -100),
+            (category: Category(id: 1, key: 'Rent', name: 'Rent', color: Color(0xFF9A3412), icon: ''), total: 0),
+            (category: Category(id: 1, key: 'RentalIncome', name: 'RentalIncome', color: Color(0xFF475569), icon: ''), total: 50),
           ],
           currency: 'EUR',
         ),
@@ -159,6 +160,27 @@ void main() {
       expect(find.text('€150'), findsOneWidget);
     });
   }
+
+  testWidgets('donut runs counterclockwise from the right, like the web, and names the tapped slice', (tester) async {
+    await pumpAt(
+      tester,
+      Brightness.light,
+      const CategoryDonutCard(
+        categories: [
+          (category: Category(id: 1, key: 'Food', name: 'Food', color: Color(0xFF4CAF50), icon: ''), total: -100),
+          (category: Category(id: 2, key: 'Rent', name: 'Rent', color: Color(0xFF9A3412), icon: ''), total: -50),
+        ],
+        currency: 'EUR',
+      ),
+    );
+    final center = tester.getCenter(find.byType(PieChart));
+    await tester.tapAt(center + const Offset(0, -90));
+    await tester.pumpAndSettle();
+    expect(find.text('Food'), findsOneWidget);
+    await tester.tapAt(center + const Offset(45, 78));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent'), findsOneWidget);
+  });
 
   testWidgets('PagedList changes page', (tester) async {
     final items = List.generate(25, (i) => i);

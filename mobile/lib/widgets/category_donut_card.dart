@@ -2,8 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../category.dart';
 import '../format.dart';
+import '../models/category.dart';
 import '../theme.dart';
 import 'amount_chip.dart';
 import 'app_card.dart';
@@ -23,7 +23,7 @@ class CategoryDonutCard extends StatefulWidget {
     this.icon = LucideIcons.receiptText,
   });
 
-  final List<({String category, num total})> categories;
+  final List<({Category category, num total})> categories;
   final String currency;
   final String title;
   final String centerLabel;
@@ -38,10 +38,11 @@ class CategoryDonutCard extends StatefulWidget {
 class _CategoryDonutCardState extends State<CategoryDonutCard> {
   int? _selected;
 
-  void _onTouch(FlTouchEvent event, PieTouchResponse? response) {
+  void _onTouch(FlTouchEvent event, PieTouchResponse? response, int count) {
     if (event is! FlTapUpEvent) return;
-    final index = response?.touchedSection?.touchedSectionIndex ?? -1;
-    setState(() => _selected = index < 0 || index == _selected ? null : index);
+    final section = response?.touchedSection?.touchedSectionIndex ?? -1;
+    final index = count - 1 - section;
+    setState(() => _selected = section < 0 || index == _selected ? null : index);
   }
 
   @override
@@ -83,12 +84,16 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
                   PieChartData(
                     centerSpaceRadius: 80,
                     sectionsSpace: 4,
-                    pieTouchData: PieTouchData(touchCallback: _onTouch),
+                    pieTouchData: PieTouchData(
+                      touchCallback: (event, response) => _onTouch(event, response, entries.length),
+                    ),
                     sections: [
-                      for (var i = 0; i < entries.length; i++)
+                      // Reversed: the web chart runs counterclockwise, this one clockwise.
+                      for (var i = entries.length - 1; i >= 0; i--)
                         PieChartSectionData(
                           value: entries[i].total.toDouble(),
-                          color: categoryColor(entries[i].category),
+                          color: entries[i].category.color,
+                          cornerRadius: 6,
                           radius: i == selected ? 24 : 20,
                           showTitle: false,
                         ),
@@ -128,7 +133,7 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
                     children: [
                       Flexible(
                         child: Text(
-                          categoryLabel(entries[selected].category),
+                          entries[selected].category.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: appText(14, weight: FontWeight.w500, color: c.foreground),

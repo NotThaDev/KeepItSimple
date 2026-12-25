@@ -59,7 +59,8 @@ Registration and password reset stay in the web app. Logout asks the API to end 
 The reference is the **web app at phone width**. What the web app hides at that width, the mobile app hides too.
 
 - **Colours:** the tokens in [globals.css](../frontend/app/globals.css), light and dark, following the iPhone setting.
-- **Category and chart colours:** [colors.ts](../frontend/lib/helpers/colors.ts) and the values inside each web chart.
+- **Categories:** names and colours come from `GET /api/categories`, including the user's custom ones. An unknown category shows as "Other".
+- **Chart colours:** the values inside each web chart.
 - **Font:** Geist, bundled in the app so it also works offline.
 - **Icons:** Lucide, the same set as the web app.
 - **Cards:** 14 px radius, 16 px padding, a thin border at 10% of the text colour, no shadow.
@@ -71,11 +72,13 @@ The reference is the **web app at phone width**. What the web app hides at that 
 
 | Page | API calls | Content |
 |---|---|---|
-| Dashboard | `GET /api/pocket`, `GET /api/analytics/overview` | Total balance with balances by pocket, monthly expenses donut, expenses trend |
+| Dashboard | `GET /api/pocket`, `GET /api/analytics/overview`, `GET /api/categories` | Total balance with balances by pocket, monthly expenses donut, expenses trend |
 | Pockets | `GET /api/pocket` | One card per pocket with name, balance and currency |
 | Analytics: Income | `GET /api/analytics/income?month=` | Stat cards, cash flow, 12-month trend, income by category, active and passive, by pocket, top income |
 | Analytics: Expense | `GET /api/analytics/expense?month=` | Stat cards, spending pace, income coverage, categories, fixed and variable, monthly comparison, density, by pocket, top expenses |
 | Analytics: Saving | `GET /api/analytics/saving?month=` | Stat cards, cash flow, leftover chart and breakdown, savings rate, savings by category, top savings |
+
+The analytics views also call `GET /api/categories`.
 
 Every page has loading, empty and error states, and pull to refresh. Analytics has the same view and month selectors as the web app: months of the current year, up to today. Empty states say to use the web app, because pockets cannot be created here.
 
@@ -121,7 +124,7 @@ Branch `feature/mobile-plan`, base `main`.
 Branch `feature/mobile-base`.
 
 1. Create the iOS project: `flutter create --platforms=ios --org com.notthadev --project-name keepitsimple mobile`. Set the name, icon and local network text.
-2. Add the theme, Geist, category colours, donut, card, header and bottom bar. PR 2 and PR 3 both need them and are built in parallel. The three tabs show an empty state.
+2. Add the theme, Geist, categories, donut, card, header and bottom bar. PR 2 and PR 3 both need them and are built in parallel. The three tabs show an empty state.
 3. Add the HTTP client and session rules above.
 4. Add the login screen with the server address and the HTTP warning, and logout. The user agent contains `iPhone`, so the Sessions page lists the device as iOS.
 5. Add `.github/workflows/mobile.yml` (`flutter analyze`, `flutter test`), the `pub` entry in Dependabot and a README section.
@@ -203,8 +206,8 @@ This is **not part of this stack**. It is described here so that the current wor
 
 | Risk | Handling |
 |---|---|
-| Custom categories ([#91](https://github.com/NotThaDev/KeepItSimple/issues/91)) replace `category` with `categoryId` in the API. An app built before that stops showing categories correctly. | Category code stays in one file. If [PR 5/5](https://github.com/NotThaDev/KeepItSimple/pull/244) merges first, the app uses the new API from the start. Otherwise the app is updated before that PR is deployed. |
-| Unlike the web app, an installed app is not updated together with the server. | The app ignores unknown fields, and unknown categories use the "Other" colour. API changes that remove fields need an app update first. |
+| Custom categories ([#91](https://github.com/NotThaDev/KeepItSimple/issues/91)) are now in `main`: the API sends `categoryId` instead of `category`. | The app uses the new API from the start. The server must run a version that includes #91. |
+| Unlike the web app, an installed app is not updated together with the server. | The app ignores unknown fields, and unknown categories show as "Other". API changes that remove fields need an app update first. |
 | On another Wi-Fi network, a different device can have the same private address as the home server. Over HTTP, the app would send it the tokens, and a `401` from it would log the user out. | Use HTTPS, or an address that exists only on the VPN. HTTPS solves it completely. |
 | Financial data is stored on the phone. | It is protected by iOS file encryption and removed on logout. It can be part of the phone's backup. |
 
