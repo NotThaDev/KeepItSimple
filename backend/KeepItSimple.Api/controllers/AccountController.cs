@@ -25,7 +25,7 @@ public class AccountController : ControllerBase
     [HttpPut("picture")]
     // A little above MaxBytes for the multipart framing.
     [RequestSizeLimit(ProfilePicture.MaxBytes + 64 * 1024)]
-    public async Task<ActionResult> UploadPicture([FromForm] IFormFile? file)
+    public async Task<ActionResult> UploadPicture(IFormFile? file)
     {
         if (file == null || file.Length == 0)
         {

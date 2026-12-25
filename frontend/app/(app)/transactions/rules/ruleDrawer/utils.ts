@@ -1,5 +1,8 @@
 import { isNullOrUndefined } from "@/lib/helpers/util";
-import { CategoryRule, CategoryRuleGroup } from "@/lib/models/CategoryRule";
+import {
+  CategoryRule,
+  CategoryRuleGroup,
+} from "@/lib/models/CategoryRule";
 import { cloneRule, duplicateRule, createEmptyRule } from "../utils";
 
 export interface RuleConditionError {
@@ -50,6 +53,7 @@ export function hasConditionError(
 }
 
 export function draftFrom(
+  otherCategoryId: number,
   rule?: CategoryRule,
   copyFrom?: CategoryRule,
 ): CategoryRule {
@@ -61,7 +65,7 @@ export function draftFrom(
     return duplicateRule(copyFrom);
   }
 
-  return createEmptyRule();
+  return createEmptyRule(otherCategoryId);
 }
 
 export function updateGroup(

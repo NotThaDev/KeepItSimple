@@ -38,14 +38,21 @@ public class TransactionController : ControllerBase
             return BadRequest("New transaction should not have an ID.");
         }
 
-        var createdTransaction = await Transaction.Update(transaction, User.GetUserId());
-        // The pocket doesn't exist or isn't the caller's.
-        if (createdTransaction == null)
+        try
         {
-            return NotFound($"Pocket {transaction.PocketId} not found.");
-        }
+            var createdTransaction = await Transaction.Update(transaction, User.GetUserId());
+            // The pocket doesn't exist or isn't the caller's.
+            if (createdTransaction == null)
+            {
+                return NotFound($"Pocket {transaction.PocketId} not found.");
+            }
 
-        return CreatedAtAction(nameof(GetById), new { id = createdTransaction.Id }, createdTransaction);
+            return CreatedAtAction(nameof(GetById), new { id = createdTransaction.Id }, createdTransaction);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPost("transfer")]
@@ -85,13 +92,20 @@ public class TransactionController : ControllerBase
     public async Task<IActionResult> Update(int id, [FromBody] Transaction transaction)
     {
         transaction.Id = id; // Ensure the ID is set to the URL parameter
-        var updatedTransaction = await Transaction.Update(transaction, User.GetUserId());
-        if (updatedTransaction == null)
+        try
         {
-            return NotFound();
-        }
+            var updatedTransaction = await Transaction.Update(transaction, User.GetUserId());
+            if (updatedTransaction == null)
+            {
+                return NotFound();
+            }
 
-        return Ok(updatedTransaction);
+            return Ok(updatedTransaction);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
@@ -136,7 +150,7 @@ public class TransactionController : ControllerBase
 
     [HttpPost("import/analyze")]
     [RequestSizeLimit(10 * 1024 * 1024)]
-    public ActionResult<AnalyzeResponse> AnalyzeImport(IFormFile file)
+    public async Task<ActionResult<AnalyzeResponse>> AnalyzeImport(IFormFile file)
     {
         if (file is null || file.Length == 0)
         {
@@ -149,16 +163,20 @@ public class TransactionController : ControllerBase
             return BadRequest("Only .xls, .xlsx and .csv files are supported.");
         }
 
+        AnalyzeResponse result;
         try
         {
             using var stream = file.OpenReadStream();
-            var result = TransactionImporter.Analyze(stream, User.GetUserId());
-            return Ok(result);
+            result = TransactionImporter.Analyze(stream, User.GetUserId());
         }
         catch (Exception ex)
         {
             return BadRequest(ex.Message);
         }
+
+        var mappings = await ImportMapping.GetAllAsync(User.GetUserId());
+        result.SuggestedMappingId = ImportMapping.FindBestMatch(mappings, result.Columns.Select(c => c.Name).ToList())?.Id;
+        return Ok(result);
     }
 
     [HttpPost("import/preview")]
@@ -171,6 +189,12 @@ public class TransactionController : ControllerBase
             if (await Pocket.GetByIdAsync(request.PocketId, userId) == null)
             {
                 return NotFound($"Pocket {request.PocketId} not found.");
+            }
+
+            if (request.DefaultCategoryId is { } defaultCategoryId
+                && !await Category.IsVisibleAsync(defaultCategoryId, userId))
+            {
+                return BadRequest("Unknown default category.");
             }
 
             var rules = await CategoryRule.GetEnabledOrderedAsync(userId);
@@ -204,6 +228,10 @@ public class TransactionController : ControllerBase
         catch (KeyNotFoundException ex)
         {
             return NotFound(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
         }
     }
 }

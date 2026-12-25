@@ -2,11 +2,13 @@ import {
   ArrowDownUp,
   ChartNoAxesCombined,
   CircleUserRound,
+  Columns3,
   FileSpreadsheet,
   LayoutDashboard,
   List,
   ListFilter,
   LucideIcon,
+  Tags,
   Wallet,
 } from "lucide-react";
 
@@ -53,6 +55,18 @@ export const routes: RouteDefinition[] = [
         title: "Category Rules",
         href: "/transactions/rules",
         icon: ListFilter,
+      },
+      {
+        label: "Categories",
+        title: "Categories",
+        href: "/transactions/categories",
+        icon: Tags,
+      },
+      {
+        label: "Import Mappings",
+        title: "Import Mappings",
+        href: "/transactions/import-mappings",
+        icon: Columns3,
       },
     ],
   },

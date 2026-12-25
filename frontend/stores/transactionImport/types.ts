@@ -1,7 +1,7 @@
+import type { ImportMapping } from "@/lib/models/ImportMapping";
 import type { Pocket } from "@/lib/models/Pocket";
 import type {
   MappableField,
-  TransactionCategory,
   TransactionImportAnalyzeResponse,
   TransactionImportPreviewResponse,
 } from "@/lib/models/Transaction";
@@ -11,6 +11,12 @@ export enum ImportStep {
   Mapping = "mapping",
   Preview = "preview",
   Confirm = "confirm",
+}
+
+export interface MappingNote {
+  appliedName?: string;
+  missingHeaders: string[];
+  auto: boolean;
 }
 
 export interface TransactionImportContextState {
@@ -25,6 +31,11 @@ export interface TransactionImportContextState {
   pockets: Pocket[];
   previewTotal: number;
   canContinueToPreview: boolean;
+  savedMappings: ImportMapping[];
+  selectedMappingId: number | null;
+  mappingNote: MappingNote | null;
+  canSaveMapping: boolean;
+  isSavingMapping: boolean;
 }
 
 export interface TransactionImportContextAction {
@@ -36,8 +47,10 @@ export interface TransactionImportContextAction {
   analyzeFile: () => Promise<void>;
   previewTransactions: () => Promise<void>;
   confirmTransactions: () => Promise<void>;
-  updateDraftCategory: (index: number, category: TransactionCategory) => void;
+  updateDraftCategory: (index: number, categoryId: number) => void;
   removeDraft: (index: number) => void;
+  applySavedMapping: (id: number | null) => void;
+  saveMappingAs: (name: string) => Promise<boolean>;
 }
 
 export type TransactionImportContext = TransactionImportContextState &
