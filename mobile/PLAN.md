@@ -2,7 +2,7 @@
 
 A Flutter app for iPhone, in `mobile/`, that shows Dashboard, Analytics and Pockets from the existing API. It looks like the web app and keeps working with the last loaded data when the home server is out of reach.
 
-**Status:** waiting for approval. No app code is written until the plan is approved.
+**Status:** approved on 25 December 2026.
 
 ## Decisions
 
@@ -21,6 +21,7 @@ The app has one server address, for example `http://192.168.1.10:3000`.
 
 - **Use the web app's address, not the API's.** Next.js already forwards `/api/*` to the API ([next.config.ts](../frontend/next.config.ts)). The API's local profile listens on `localhost` only, so a phone cannot reach port 5264 without a configuration change.
 - **iOS asks for local network access** the first time. The app needs a `NSLocalNetworkUsageDescription` text. If access is denied, the server looks unreachable, so the error message mentions this setting.
+- **The app warns about HTTP.** The login screen shows an alert as soon as the typed address is not HTTPS.
 - **HTTP is not encrypted.** On plain home Wi-Fi, the password and tokens can be read by other devices on that network. A VPN encrypts the part it covers. HTTPS with a valid certificate is the better final setup. Self-signed certificates are not supported.
 
 "Offline" means that the server did not answer. The phone can have internet and still not reach home, so the app decides from the request itself, not from the phone's network status. A `5xx` counts as offline too: when the API is down, the web app still answers, but with an error.
@@ -120,9 +121,9 @@ Branch `feature/mobile-plan`, base `main`.
 Branch `feature/mobile-base`.
 
 1. Create the iOS project: `flutter create --platforms=ios --org com.notthadev --project-name keepitsimple mobile`. Set the name, icon and local network text.
-2. Add the theme, Geist, card, header and bottom bar. The three tabs show an empty state.
+2. Add the theme, Geist, category colours, donut, card, header and bottom bar. PR 2 and PR 3 both need them and are built in parallel. The three tabs show an empty state.
 3. Add the HTTP client and session rules above.
-4. Add the login screen with the server address, and logout. The user agent contains `iPhone`, so the Sessions page lists the device as iOS.
+4. Add the login screen with the server address and the HTTP warning, and logout. The user agent contains `iPhone`, so the Sessions page lists the device as iOS.
 5. Add `.github/workflows/mobile.yml` (`flutter analyze`, `flutter test`), the `pub` entry in Dependabot and a README section.
 
 **Done when:** login, app restart and logout work in the simulator against the local server. Tests cover each login answer, parallel `401`s causing one refresh, a lost refresh answer, and an unreachable server keeping the tokens.
@@ -132,8 +133,7 @@ Branch `feature/mobile-base`.
 Branch `feature/mobile-dashboard`.
 
 1. Add the pocket and overview models, tested with real API responses.
-2. Add the category names and colours in one file.
-3. Build Pockets, then the three Dashboard cards.
+2. Build Pockets, then the three Dashboard cards.
 
 **Done when:** both pages show the same numbers as the web app for the same user, in light and dark mode.
 

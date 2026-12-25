@@ -1,0 +1,71 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Keys are the TransactionCategory enum values sent by the API.
+const _categoryColors = <String, Color>{
+  'Coffe': Color(0xFF8B5E3C),
+  'Food': Color(0xFF4CAF50),
+  'Transport': Color(0xFF2196F3),
+  'Entertainment': Color(0xFF0D9488),
+  'Utilities': Color(0xFFFF9800),
+  'Shopping': Color(0xFFBE185D),
+  'Health': Color(0xFFEF4444),
+  'Education': Color(0xFF1E3A8A),
+  'Travel': Color(0xFF0EA5E9),
+  'Sports': Color(0xFF06B6D4),
+  'Subscriptions': Color(0xFFA16207),
+  'Savings': Color(0xFF14B8A6),
+  'Investments': Color(0xFF10B981),
+  'Gifts': Color(0xFFEC4899),
+  'Love': Color(0xFFF43F5E),
+  'Charity': Color(0xFF22C55E),
+  'Other': Color(0xFF9E9E9E),
+  'Salary': Color(0xFF15803D),
+  'Bonus': Color(0xFF65A30D),
+  'Freelance': Color(0xFF0F766E),
+  'Business': Color(0xFF1D4ED8),
+  'Interest': Color(0xFF3F6212),
+  'Dividends': Color(0xFF0891B2),
+  'RentalIncome': Color(0xFF475569),
+  'Refund': Color(0xFF38BDF8),
+  'Car': Color(0xFFF59E0B),
+  'Clothing': Color(0xFF7C3AED),
+  'Accessories': Color(0xFFC026D3),
+  'Furniture': Color(0xFFB45309),
+  'Home': Color(0xFF92400E),
+  'Newsstand': Color(0xFF64748B),
+  'Events': Color(0xFFDB2777),
+  'Computers': Color(0xFF4338CA),
+  'Hotel': Color(0xFF0E7490),
+  'School': Color(0xFF1D4ED8),
+  'Books': Color(0xFF9A3412),
+  'Motorcycle': Color(0xFF1F2937),
+  'Music': Color(0xFF7E22CE),
+  'Gym': Color(0xFF047857),
+  'Hairdresser': Color(0xFFE11D48),
+  'Personal': Color(0xFFA21CAF),
+  'Repairs': Color(0xFFEA580C),
+  'Relationships': Color(0xFFBE185D),
+  'Services': Color(0xFF0369A1),
+  'Special': Color(0xFFCA8A04),
+  'Groceries': Color(0xFF16A34A),
+  'Sport': Color(0xFF0D9488),
+  'Leisure': Color(0xFF2563EB),
+  'Taxes': Color(0xFF991B1B),
+  'Phone': Color(0xFF4F46E5),
+  'Film': Color(0xFFC02688),
+  'Insurance': Color(0xFF334155),
+  'Lease': Color(0xFF7C2D12),
+  'Rent': Color(0xFF9A3412),
+  'Mortgage': Color(0xFF44403C),
+  'Loan': Color(0xFF8B5CF6),
+  'Transfer': Color(0xFF6366F1),
+  'Withdraw': Color(0xFF0F766E),
+};
+
+const _defaultCategoryColor = Color(0xFF9E9E9E);
+
+Color categoryColor(String key) => _categoryColors[key] ?? _defaultCategoryColor;
+
+/// 'RentalIncome' -> 'Rental Income', same as formatCategoryLabel on the web.
+String categoryLabel(String key) =>
+    key.replaceAllMapped(RegExp('([A-Z])'), (m) => ' ${m[1]}').trim();

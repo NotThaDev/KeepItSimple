@@ -31,6 +31,19 @@ updates:
       branch-name-case: "lowercase"
       max-length: 80
 
+  - package-ecosystem: "pub"
+    directory: "/mobile"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "Mobile updates"
+    pull-request-branch-name:
+      template: "{package_manager}/{dependency}-{version}"
+      separator: "-"
+      word-separator: "-"
+      branch-name-case: "lowercase"
+      max-length: 80
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
