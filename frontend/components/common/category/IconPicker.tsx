@@ -14,11 +14,7 @@ const toLabel = (key: string) =>
 
 export function IconPicker({ value, onChange }: Readonly<IconPickerProps>) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Icon"
-      className="grid grid-cols-6 gap-2 sm:grid-cols-8"
-    >
+    <div role="radiogroup" aria-label="Icon" className="flex flex-wrap gap-2">
       {Object.entries(CATEGORY_ICONS).map(([key, Icon]) => (
         <button
           key={key}

@@ -77,9 +77,16 @@ export function CategoryActionsMenu({
 
   return (
     <>
-      <DropdownMenu>
+      {/* Not modal: a modal menu that opens a drawer leaves the page unclickable after it closes. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Open actions">
+          {/* Negative margin: keeps the row as tall as the default ones. */}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open actions"
+            className="-my-1.5"
+          >
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>

@@ -26,7 +26,7 @@ export function CategoryBadge({
 
   return (
     <Badge
-      className="capitalize"
+      className="max-w-full [&>svg]:shrink-0"
       variant="secondary"
       style={{
         backgroundColor: colors.foreground,
@@ -35,7 +35,7 @@ export function CategoryBadge({
       }}
     >
       {showIcon && createElement(getCategoryIcon(category.icon))}
-      {category.name}
+      <span className="truncate">{category.name}</span>
     </Badge>
   );
 }

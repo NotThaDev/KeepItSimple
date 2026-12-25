@@ -70,7 +70,7 @@ export function CategoriesPageContent({
           className="min-h-[580px]"
           columns={columns}
           data={categories}
-          initialState={{ pagination: { pageSize: 10 } }}
+          initialState={{ pagination: { pageSize: 13 } }}
           extraContent={
             <DrawerTrigger asChild>
               <Button size="lg" className="w-[fit-content]">

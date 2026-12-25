@@ -28,7 +28,9 @@ export function getCategoryColumns({
       id: "name",
       header: "Category",
       cell: ({ row }) => (
-        <CategoryBadge showIcon categoryId={row.original.id} />
+        <div className="flex max-w-36 sm:max-w-none">
+          <CategoryBadge showIcon categoryId={row.original.id} />
+        </div>
       ),
     }),
     columnHelper.accessor("kind", {
