@@ -1,7 +1,7 @@
 # Bolt 1/4: Report schedules backend and notification link (#215)
 
 - **Status:** done
-- **PR:** see the PR for this branch
+- **PR:** [#269](https://github.com/NotThaDev/KeepItSimple/pull/269)
 - **Branch:** `intent-215/bolt-1`
 - **Base:** `intent-215/intent`
 
