@@ -19,11 +19,11 @@ class DashboardPage extends StatelessWidget {
   final Session session;
 
   // Not the record `.wait`: its ParallelWaitError would hide the ApiException from DataView.
-  Future<_Data> _load() async {
+  Future<_Data> _load(Fetch get) async {
     final results = await Future.wait<Object>([
-      fetchPockets(session),
-      fetchOverview(session),
-      fetchCategories(session),
+      fetchPockets(get),
+      fetchOverview(get),
+      fetchCategories(get),
     ]);
     return (
       pockets: results[0] as List<Pocket>,
@@ -34,6 +34,7 @@ class DashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DataView<_Data>(
+    session: session,
     load: _load,
     builder: (context, data) {
       if (data.pockets.isEmpty) {

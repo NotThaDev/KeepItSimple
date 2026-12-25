@@ -149,6 +149,8 @@ void main() {
     today = DateTime(2027, 1, 1);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(session.paths, ['/api/analytics/income?month=12', '/api/analytics/income?month=1']);
+    // The December page also refreshes on resume, just before January replaces it.
+    expect(session.paths.last, '/api/analytics/income?month=1');
+    expect(find.text('January'), findsOneWidget);
   });
 }

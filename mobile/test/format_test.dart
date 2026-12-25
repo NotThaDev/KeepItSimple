@@ -46,4 +46,11 @@ void main() {
     expect(monthLabel(12), 'Dec');
     expect(monthLabel(13), '13');
   });
+
+  test('formatUpdated shows the year only when it is not the current one', () {
+    final year = DateTime.now().year;
+    expect(formatUpdated(DateTime(year, 12, 3, 18, 20)), '3 Dec, 18:20');
+    expect(formatUpdated(DateTime(year, 1, 9, 7, 5).toUtc()), '9 Jan, 07:05');
+    expect(formatUpdated(DateTime(year - 1, 12, 3, 18, 20)), '3 Dec ${year - 1}, 18:20');
+  });
 }

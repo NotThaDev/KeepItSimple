@@ -4,11 +4,19 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepitsimple/api/saved_responses.dart';
 import 'package:keepitsimple/api/session.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = null;
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+
+  late Directory dir;
+  late SavedResponses responses;
+  late String userId;
 
   late HttpServer server;
   late Uri url;
@@ -44,7 +52,7 @@ void main() {
         if (request.headers.value('authorization') != 'Bearer $validAccess') {
           await reply(request, 401);
         } else if (request.uri.path == '/api/auth/me') {
-          await reply(request, 200, {'id': '1', 'userName': 'ann', 'email': null, 'pictureVersion': null});
+          await reply(request, 200, {'id': userId, 'userName': 'ann', 'email': null, 'pictureVersion': null});
         } else {
           await reply(request, 200, {'ok': true});
         }
@@ -55,14 +63,28 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     refreshes = logouts = 0;
     validAccess = 'a1';
+    userId = '1';
+    dir = await Directory.systemTemp.createTemp('kis');
+    responses = SavedResponses(path: '${dir.path}/test.db');
     intercept = (_) async => false;
     server = await HttpServer.bind('127.0.0.1', 0);
     server.listen(handle);
     url = Uri.parse('http://127.0.0.1:${server.port}');
   });
-  tearDown(() => server.close(force: true));
+  tearDown(() async {
+    await server.close(force: true);
+    // Answers are saved without waiting: let the queue finish before its folder goes away.
+    await responses.clear();
+    await dir.delete(recursive: true);
+  });
 
-  Session newSession() => Session(timeout: const Duration(seconds: 1), shortTimeout: const Duration(milliseconds: 500));
+  Session newSession() => Session(
+    timeout: const Duration(seconds: 1),
+    shortTimeout: const Duration(milliseconds: 500),
+    responses: responses,
+  );
+
+  String owner([String id = '1']) => '${url.origin}|$id';
 
   Future<Session> loggedIn() async {
     final session = newSession();
@@ -247,6 +269,55 @@ void main() {
         isA<ApiException>().having((e) => e.status, 'status', 400).having((e) => e.body, 'body', {'title': 'bad'}),
       ),
     );
+  });
+
+  test('get saves the answer, readable after a restart with the server down', () async {
+    final before = DateTime.now().subtract(const Duration(seconds: 1));
+    await (await loggedIn()).get('/api/data');
+    await server.close(force: true);
+    final session = await reloaded();
+    final hit = (await session.saved('/api/data'))!;
+    expect(hit.data, {'ok': true});
+    expect(hit.savedAt.isAfter(before), isTrue);
+    expect(await session.saved('/api/other'), isNull);
+  });
+
+  test('logout clears saved data, also an answer received right before', () async {
+    final session = await loggedIn();
+    await session.get('/api/data');
+    await session.logout();
+    expect(await responses.read(owner(), '/api/data'), isNull);
+    expect(await session.saved('/api/data'), isNull);
+  });
+
+  test('session expiry keeps saved data for the same user', () async {
+    final session = await loggedIn();
+    await session.get('/api/data');
+    validAccess = 'a2';
+    onPath('/api/auth/refresh', (r) => reply(r, 401));
+    await expectLater(session.get('/api/other'), apiError(ApiErrorKind.unauthorized));
+    expect(await session.saved('/api/data'), isNull);
+    validAccess = 'a1';
+    await session.login(url, 'ann', 'pw');
+    expect((await session.saved('/api/data'))!.data, {'ok': true});
+  });
+
+  test('login as another user removes the data of the first', () async {
+    final session = await loggedIn();
+    await session.get('/api/data');
+    userId = '2';
+    await session.login(url, 'bob', 'pw');
+    expect(await responses.read(owner(), '/api/data'), isNull);
+    expect(await session.saved('/api/data'), isNull);
+  });
+
+  test('a month path is saved under the current year', () async {
+    final session = await loggedIn();
+    await session.get('/api/data?month=1');
+    final year = DateTime.now().toUtc().year;
+    expect(await responses.read(owner(), '/api/data?month=1#$year'), isNotNull);
+    expect(await responses.read(owner(), '/api/data?month=1'), isNull);
+    expect(await session.saved('/api/data?month=1'), isNotNull);
   });
 
   test('parseServerAddress', () {

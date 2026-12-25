@@ -184,4 +184,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Total balance'), findsOneWidget);
   });
+
+  testWidgets('shows the saved data with its date when the server is unreachable', (tester) async {
+    await pump(tester, OfflineSession());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Offline · Updated 3 Dec 2020, 18:20'), findsOneWidget);
+    expect(find.text('Total balance'), findsOneWidget);
+  });
+}
+
+class OfflineSession extends FakeSession {
+  final _server = FakeSession();
+
+  @override
+  Future<dynamic> get(String path) async => throw const ApiException(ApiErrorKind.unreachable);
+
+  @override
+  Future<({dynamic data, DateTime savedAt})?> saved(String path) async =>
+      (data: await _server.get(path), savedAt: DateTime(2020, 12, 3, 18, 20));
 }

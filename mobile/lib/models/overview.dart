@@ -45,9 +45,9 @@ class Overview {
   }
 }
 
-Future<List<Pocket>> fetchPockets(Session session) async => [
-  for (final e in await session.get('/api/pocket') as List<dynamic>) Pocket.fromJson(e as Map<String, dynamic>),
+Future<List<Pocket>> fetchPockets(Fetch get) async => [
+  for (final e in await get('/api/pocket') as List<dynamic>) Pocket.fromJson(e as Map<String, dynamic>),
 ];
 
-Future<Overview> fetchOverview(Session session) async =>
-    Overview.fromJson(await session.get('/api/analytics/overview') as Map<String, dynamic>);
+Future<Overview> fetchOverview(Fetch get) async =>
+    Overview.fromJson(await get('/api/analytics/overview') as Map<String, dynamic>);

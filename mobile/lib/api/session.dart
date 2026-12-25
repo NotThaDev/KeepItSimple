@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/user.dart';
+import 'saved_responses.dart';
 
 enum ApiErrorKind { unreachable, unauthorized, rejected }
 
@@ -49,10 +50,19 @@ const _storage = FlutterSecureStorage(
 const _unreachable = ApiException(ApiErrorKind.unreachable);
 const _unauthorized = ApiException(ApiErrorKind.unauthorized);
 
+/// Reads one API path: [Session.get], or the saved answers.
+typedef Fetch = Future<dynamic> Function(String path);
+
 typedef _Response = ({int status, String body, Map<String, String> cookies});
 
 class Session extends ChangeNotifier {
-  Session({this._timeout = const Duration(seconds: 10), this._shortTimeout = const Duration(seconds: 4)});
+  Session({
+    this._timeout = const Duration(seconds: 10),
+    this._shortTimeout = const Duration(seconds: 4),
+    SavedResponses? responses,
+  }) : _responses = responses ?? SavedResponses();
+
+  final SavedResponses _responses;
 
   final Duration _timeout;
   final Duration _shortTimeout;
@@ -143,7 +153,10 @@ class Session extends ChangeNotifier {
     _access = access;
     _refresh = refresh;
     _user = user;
+    // Queued before any page can save an answer for this user.
+    final cleared = _responses.keepOnly(_owner);
     notifyListeners();
+    await cleared;
   }
 
   Future<void> logout() async {
@@ -151,7 +164,9 @@ class Session extends ChangeNotifier {
     final refresh = _refresh;
     _replace();
     final saved = _save(server);
+    final cleared = _responses.clear();
     notifyListeners();
+    await cleared;
     try {
       await saved;
     } catch (_) {
@@ -197,13 +212,34 @@ class Session extends ChangeNotifier {
         throw ApiException(ApiErrorKind.rejected, status: response.status, body: _tryDecode(response.body));
       }
       if (response.body.isEmpty) return null;
+      final dynamic data;
       try {
-        return jsonDecode(response.body);
+        data = jsonDecode(response.body);
       } on FormatException {
         throw _unreachable;
       }
+      // Not awaited: it is queued at once, so a later logout still clears it.
+      unawaited(_responses.write(_owner, _savedKey(path), response.body));
+      return data;
     }
   }
+
+  /// The last answer [get] received for [path], or null when there is none for the current user.
+  Future<({dynamic data, DateTime savedAt})?> saved(String path) async {
+    if (!isLoggedIn) return null;
+    final generation = _generation;
+    final hit = await _responses.read(_owner, _savedKey(path));
+    if (hit == null || generation != _generation) return null;
+    final data = _tryDecode(hit.body);
+    return data == null ? null : (data: data, savedAt: hit.savedAt);
+  }
+
+  String get _owner => '${_server!.origin}|${_user!.id}';
+
+  // The API takes only a month of the current year, so last year's answer must not stand in for this one.
+  String _savedKey(String path) => Uri.parse(path).queryParameters.containsKey('month')
+      ? '$path#${DateTime.now().toUtc().year}'
+      : path;
 
   Future<void> _refreshTokens(int generation) async {
     final server = _server!;

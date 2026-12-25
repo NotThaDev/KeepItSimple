@@ -18,6 +18,10 @@ On the login screen, type the address of the **web app**, not the API:
 
 The app warns you when the address is not HTTPS, because the password and your data then travel unencrypted.
 
+## Offline
+
+The app saves the last answer of each request in a SQLite database on the phone. When the server does not answer, pages show that data with its date. Logging out deletes it.
+
 ## Check it
 
 ```bash
