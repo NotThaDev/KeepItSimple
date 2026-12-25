@@ -33,6 +33,15 @@ The trend has one bucket per day for a month and one per month for a quarter or 
 
 Summary (KPIs with change vs previous, three charts), Trend, Expenses by category, Income by category, Top spending, one `Pocket - <name>` sheet per pocket, and Transactions (Excel table with totals row). Sheet names are cleaned of `[]:*?/\`, cut to 31 characters, and made unique. Charts read from cells on the same sheet. Empty periods show "No transactions in this period." instead of charts.
 
+## Schedules
+
+- One schedule per period (`LastMonth`, `LastQuarter`, `LastYear`) per user: `GET`, `PUT` (upsert, 400 on an unknown period or time zone) and `DELETE /api/reports/schedules/{period}` (404 when missing).
+- Runs on the 1st of the month (quarter: Jan/Apr/Jul/Oct, year: 1 January) at the user's time of day and time zone. The period to report comes from the user's local date at run time.
+- Report data ranges are still UTC calendar dates.
+- A run delayed by downtime still reports the right period; a period missed for a whole period is skipped.
+- At the 50-report limit the run generates nothing and notifies the user. Reports are never deleted automatically.
+- See [Notifications.md](Notifications.md#report-ready) for the notification.
+
 ## Limits
 
 - Dates are UTC; no timezone conversion.

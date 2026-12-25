@@ -9,20 +9,25 @@ public static class ReminderSchedule
     // Ambiguous local times (clocks going back) use the standard offset, which is ConvertTimeToUtc's default.
     public static DateTime NextRunUtc(ImportReminderSetting setting, DateTime afterUtc)
     {
-        var tz = TimeZoneInfo.FindSystemTimeZoneById(setting.TimeZone);
+        // Monthly days are capped at 28, so a match comes within ~31 days; 62 is a safety margin, not a real limit.
+        return NextRunUtc(TimeZoneInfo.FindSystemTimeZoneById(setting.TimeZone), setting.TimeOfDay, date => Matches(setting, date), afterUtc, 62);
+    }
+
+    // Generic form: the first instant strictly after afterUtc whose local date matches and whose local time is timeOfDay.
+    public static DateTime NextRunUtc(TimeZoneInfo tz, TimeOnly timeOfDay, Func<DateOnly, bool> matches, DateTime afterUtc, int maxScanDays)
+    {
         var localNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(afterUtc, DateTimeKind.Utc), tz);
         // Start from the user's local date: near midnight it can differ from the UTC date.
         var startDate = DateOnly.FromDateTime(localNow);
-        // Monthly days are capped at 28, so a match comes within ~31 days; 62 is a safety margin, not a real limit.
-        for (var offset = 0; offset <= 62; offset++)
+        for (var offset = 0; offset <= maxScanDays; offset++)
         {
             var date = startDate.AddDays(offset);
-            if (!Matches(setting, date))
+            if (!matches(date))
             {
                 continue;
             }
 
-            var local = DateTime.SpecifyKind(date.ToDateTime(setting.TimeOfDay), DateTimeKind.Unspecified);
+            var local = DateTime.SpecifyKind(date.ToDateTime(timeOfDay), DateTimeKind.Unspecified);
             // Clocks jumped forward over this time: run an hour later.
             if (tz.IsInvalidTime(local))
             {

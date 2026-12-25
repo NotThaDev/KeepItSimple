@@ -43,6 +43,22 @@ public static class EmailTemplates
             link,
             footnote: "You get this because the import reminder is on. Turn it off in Account → Notifications."));
 
+    public const string ReportReadyBody = "Open Reports to download it.";
+    public static string ReportReadyTitle(string label) => $"Your {label} report is ready";
+
+    public static (string Subject, string Body) ReportReady(string userName, string label, string link)
+    {
+        var title = ReportReadyTitle(label);
+        return (title, Layout(
+            preheader: "Your scheduled report is ready to download.",
+            title: WebUtility.HtmlEncode(title),
+            userName,
+            message: "Your scheduled report is ready. Open Reports to download it.",
+            buttonText: "Open Reports",
+            link,
+            footnote: "You get this because a report schedule is on. Change it on the Reports page."));
+    }
+
     // Tables and inline styles: many email clients drop <style> blocks and modern CSS layout.
     private static string Layout(string preheader, string title, string userName, string message, string buttonText, string link, string footnote)
     {

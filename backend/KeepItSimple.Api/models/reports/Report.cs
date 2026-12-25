@@ -80,9 +80,10 @@ public class Report
             return true;
         });
 
-    public static async Task<Report> CreateAsync(ReportPeriod period, string userId, DateTime utcNow)
+    public static async Task<Report> CreateAsync(ReportPeriod period, string userId, DateTime utcNow, DateTime? periodDate = null)
     {
-        var range = ReportPeriodRange.Resolve(period, utcNow);
+        // periodDate only picks which period is reported; a scheduled run passes the user's local date at run time, so the period is right even for a run after local midnight or a late catch-up.
+        var range = ReportPeriodRange.Resolve(period, periodDate ?? utcNow);
         var pockets = await Pocket.GetAllAsync(userId);
         // shortcut: loads every transaction of the user; filter to PreviousStart onward plus a summed tail if reports get slow.
         var transactions = await Transaction.GetAllAsync(userId);

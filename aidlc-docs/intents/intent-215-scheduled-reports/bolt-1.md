@@ -1,7 +1,7 @@
 # Bolt 1/4: Report schedules backend and notification link (#215)
 
-- **Status:** planned
-- **PR:** -
+- **Status:** done
+- **PR:** [#269](https://github.com/NotThaDev/KeepItSimple/pull/269)
 - **Branch:** `intent-215/bolt-1`
 - **Base:** `intent-215/intent`
 
@@ -38,8 +38,16 @@ UI, `.xlsx` attachment, auto-deleting reports, several schedules per period, dow
 
 ## Outcome
 
-<Filled in the bolt PR.>
+Built: `ReportSchedule` (one per user and period, user-chosen time and time zone), `GET`/`PUT /api/reports/schedules` and `DELETE /api/reports/schedules/{period}`, `ReportScheduler` (advance first, then generate, limit notice, paused-schedule and failure notices), `Link` on both notification tables so the in-app notice opens `/reports?highlight=<id>`, a generic `ReminderSchedule.NextRunUtc`, and `Report.CreateAsync(..., periodDate)`. One migration: `AddReportSchedules`.
+
+Verified: 268 tests pass, `dotnet format` clean, Release build OK. Smoke test on a real PostgreSQL (isolated DB, API on another port): migration applies, upsert twice edits one row, bad time zone and period 99 give 400, deleting a missing schedule gives 404, a forced due schedule created a report for the previous month, moved `NextRunAt`, wrote an in-app notice with the right link and sent an email with the absolute link; DELETE returned 204.
+
+Not covered: the report was empty (no transactions seeded), the download, any frontend, and a run across a real period boundary. The unique-index retry on concurrent saves and the "could not be generated" notice cannot run in the EF InMemory tests.
 
 ## Decisions
 
-<Dated one-liners made while building.>
+- 2026-12-25: `UpsertAsync` recomputes `NextRunAt` only for a new row, a null `NextRunAt`, or a changed time or time zone, so editing the email flag never pushes back a due run.
+- 2026-12-25: `EnqueueReportReadyAsync` also takes the frontend base URL, because the static manager cannot read settings.
+- 2026-12-25: the limit notice says "monthly", "quarterly" or "yearly" instead of the report label, since no report exists yet.
+- 2026-12-25: a schedule with a time zone the host no longer knows is paused and the user gets a notice; any other failure is logged and the user gets a "could not be generated" notice.
+- 2026-12-25: bolt 2 note: the API takes `timeOfDay` as `HH:mm:ss`; the UI uses `HH:mm`, as in `lib/models/Notification.ts` for the import reminder.

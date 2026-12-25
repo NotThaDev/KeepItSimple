@@ -15,6 +15,8 @@ public class Notification
     public string Recipient { get; set; } = "";
     public string Subject { get; set; } = "";
     public string Body { get; set; } = "";
+    // In-app path the row opens (see InAppNotification.IsValidLink). Only InApp uses it.
+    public string? Link { get; set; }
     public NotificationStatus Status { get; set; }
     public int Attempts { get; set; }
     public string? LastError { get; set; }
@@ -24,6 +26,11 @@ public class Notification
 
     public static Task EnqueueAsync(Notification notification)
     {
+        if (!InAppNotification.IsValidLink(notification.Link))
+        {
+            throw new ArgumentException("Invalid link.", nameof(notification));
+        }
+
         return KeepItSimpleContext.Context.WithDbContextAsync(async dbContext =>
         {
             notification.Id = 0;
