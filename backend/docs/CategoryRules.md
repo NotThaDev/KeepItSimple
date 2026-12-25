@@ -103,6 +103,8 @@ Example: `Amount > 0 AND (description equals "stipendio" OR description contains
 }
 ```
 
+A `Category` condition `value` is a category id (system or the user's own custom category), for example `"7"`. A name such as `"Food"` never matches and is rejected on save with 400. Apply and preview-apply compare ids, so a custom target category applies; the preview items carry `oldCategoryId`/`newCategoryId`.
+
 A group has no `logic` of its own. The first condition has none either. Each later condition carries the operator that joins it to the result so far. `groupLogic` only combines groups.
 
 ### 2. Import preview
