@@ -25,6 +25,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="KeepItSimple.Api.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Email logo, a copy of frontend/public/logo.png; embedded as an inline image in emails. -->
     <EmbeddedResource Include="assets/logo.png" LogicalName="logo.png" />
   </ItemGroup>

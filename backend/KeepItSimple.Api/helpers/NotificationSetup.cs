@@ -21,6 +21,7 @@ public static class NotificationSetup
         services.AddSingleton<INotificationChannel, InAppChannel>();
         services.AddHostedService<NotificationDispatcher>();
         services.AddHostedService<ReminderScheduler>();
+        services.AddHostedService<ReportScheduler>();
         return services;
     }
 }

@@ -9,17 +9,29 @@ public class InAppNotification
 {
     public const int TitleMaxLength = 200;
     public const int BodyMaxLength = 2000;
+    public const int LinkMaxLength = 500;
 
     public int Id { get; set; }
     [JsonIgnore]
     public string UserId { get; set; } = "";
     public string Title { get; set; } = "";
     public string Body { get; set; } = "";
+    // Path-only, e.g. "/reports?highlight=5". Null when the notice has nowhere to go.
+    public string? Link { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ReadAt { get; set; }
 
-    public static Task CreateAsync(string userId, string title, string body)
+    // Link must stay on this site: a single leading "/", no "//", no backslash, no scheme.
+    public static bool IsValidLink(string? link) =>
+        link == null || (link.StartsWith('/') && !link.StartsWith("//") && !link.Contains('\\') && !link.Contains("://"));
+
+    public static Task CreateAsync(string userId, string title, string body, string? link = null)
     {
+        if (!IsValidLink(link))
+        {
+            throw new ArgumentException("Invalid link.", nameof(link));
+        }
+
         return KeepItSimpleContext.Context.WithDbContextAsync(async dbContext =>
         {
             dbContext.InAppNotifications.Add(new InAppNotification
@@ -27,6 +39,7 @@ public class InAppNotification
                 UserId = userId,
                 Title = Truncate(title, TitleMaxLength),
                 Body = Truncate(body, BodyMaxLength),
+                Link = link,
                 CreatedAt = DateTime.UtcNow,
             });
             await dbContext.SaveChangesAsync();

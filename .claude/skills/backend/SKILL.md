@@ -41,13 +41,13 @@ backend/
   README.md                 # overview of the API, domains, and how to run it
   docs/                     # feature notes
   KeepItSimple.Api/
-    backgroundServices/   # every long-running BackgroundService (NotificationDispatcher, ReminderScheduler)
+    backgroundServices/   # every long-running BackgroundService (NotificationDispatcher, ReminderScheduler, ReportScheduler)
     controllers/          # HTTP only
     dtos/<Domain>/        # request and response types that are not the entity
     helpers/              # pure logic, queries, importer, templates, DbContext access, service setup
     models/               # entities and their static persistence methods
       analytics/          # aggregation types and Analytics static methods
-      reports/            # Report entity (stored .xlsx) and the ReportData records
+      reports/            # Report entity (stored .xlsx), ReportSchedule, and the ReportData records
       notifications/      # Notification outbox entity, NotificationManager
         channels/         # one INotificationChannel implementation per channel (EmailChannel, InAppChannel)
     settings/             # options classes bound from appsettings (JwtSettings, EmailSettings, ...)

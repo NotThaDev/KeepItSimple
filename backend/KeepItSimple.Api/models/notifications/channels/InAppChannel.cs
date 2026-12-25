@@ -6,5 +6,5 @@ public class InAppChannel : INotificationChannel
 
     // Recipient is the user id; the row becomes visible to the UI's polling.
     public Task SendAsync(Notification notification, CancellationToken cancellationToken) =>
-        InAppNotification.CreateAsync(notification.Recipient, notification.Subject, notification.Body);
+        InAppNotification.CreateAsync(notification.Recipient, notification.Subject, notification.Body, notification.Link);
 }

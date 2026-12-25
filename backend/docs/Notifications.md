@@ -104,3 +104,13 @@ A user can ask to be reminded to import transactions, daily, weekly or monthly, 
 - `NextRunAt` is advanced before the reminder is queued, so delivery is at most once: a crash in between skips one reminder instead of sending it twice.
 - If the API was down across several runs, the user gets one reminder for the catch-up, then the next regular run.
 
+
+## Report ready
+
+`ReportScheduler` (a `BackgroundService`, same poll as the reminder) generates scheduled reports (see [Reports.md](Reports.md#schedules)) and then queues:
+
+- An in-app notification "Your <label> report is ready" with link `/reports?highlight=<report id>`. The link is path-only (`InAppNotification.Link`); the report file is never attached.
+- An email with the absolute link `<Frontend:BaseUrl>/reports?highlight=<id>`, only when the schedule has `sendEmail`, and the email is confirmed (same rule as the import reminder).
+- At the 50-report limit: one in-app notification (link `/reports`) instead of a report.
+
+Deleting the report leaves its notification readable; the link then opens Reports with nothing highlighted. Like the dispatcher, `ReportScheduler` assumes a single API instance (two instances could both generate a due report).
