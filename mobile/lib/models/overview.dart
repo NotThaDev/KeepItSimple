@@ -19,7 +19,7 @@ class Overview {
   final double currentMonthTotalBalance;
   final double previousMonthTotalBalance;
   final List<DailyExpense> dailyComparison;
-  final List<({String category, num total})> expensesByCategory;
+  final List<({int? categoryId, num total})> expensesByCategory;
   final List<Pocket> pockets;
 
   factory Overview.fromJson(Map<String, dynamic> json) {
@@ -36,7 +36,7 @@ class Overview {
       ],
       expensesByCategory: [
         for (final e in list('monthlyExpensesByCategory'))
-          (category: e['category'] as String? ?? 'Other', total: number(e['total'])),
+          (categoryId: e['categoryId'] as int?, total: number(e['total'])),
       ],
       pockets: [
         for (final e in list('expensesPerPocket')) Pocket.fromJson(e['pocket'] as Map<String, dynamic>),

@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/session.dart';
+import '../models/category.dart';
 import '../models/overview.dart';
 import '../models/pocket.dart';
 import '../widgets/category_donut_card.dart';
@@ -10,7 +11,7 @@ import '../widgets/empty_state.dart';
 import 'dashboard/spending_chart_card.dart';
 import 'dashboard/total_balance_card.dart';
 
-typedef _Data = ({List<Pocket> pockets, Overview overview});
+typedef _Data = ({List<Pocket> pockets, Overview overview, Categories categories});
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.session});
@@ -19,8 +20,16 @@ class DashboardPage extends StatelessWidget {
 
   // Not the record `.wait`: its ParallelWaitError would hide the ApiException from DataView.
   Future<_Data> _load() async {
-    final results = await Future.wait<Object>([fetchPockets(session), fetchOverview(session)]);
-    return (pockets: results[0] as List<Pocket>, overview: results[1] as Overview);
+    final results = await Future.wait<Object>([
+      fetchPockets(session),
+      fetchOverview(session),
+      fetchCategories(session),
+    ]);
+    return (
+      pockets: results[0] as List<Pocket>,
+      overview: results[1] as Overview,
+      categories: results[2] as Categories,
+    );
   }
 
   @override
@@ -45,7 +54,13 @@ class DashboardPage extends StatelessWidget {
           // One VoiceOver stop per card, instead of one for the whole page.
           for (final card in [
             TotalBalanceCard(overview: overview, currency: currency),
-            CategoryDonutCard(categories: overview.expensesByCategory, currency: currency),
+            CategoryDonutCard(
+              categories: [
+                for (final e in overview.expensesByCategory)
+                  (category: data.categories[e.categoryId], total: e.total),
+              ],
+              currency: currency,
+            ),
             SpendingChartCard(overview: overview, currency: currency),
           ])
             Semantics(container: true, child: card),

@@ -16,8 +16,8 @@ void main() {
         {'day': 1, 'thisMonth': -5, 'lastMonth': 2.5},
       ],
       'monthlyExpensesByCategory': [
-        {'categoryId': 1, 'category': 'Food', 'total': -5},
-        {'category': null, 'total': -1.5},
+        {'categoryId': 2, 'total': -5},
+        {'total': -1.5},
       ],
       'expensesPerPocket': [
         {
@@ -30,7 +30,7 @@ void main() {
     expect(o.previousMonthTotalBalance, 50.5);
     expect(o.previousMonthTotalExpenses, 0);
     expect(o.dailyComparison.single, (day: 1, thisMonth: -5.0, lastMonth: 2.5));
-    expect(o.expensesByCategory.map((e) => e.category), ['Food', 'Other']);
+    expect(o.expensesByCategory, [(categoryId: 2, total: -5.0), (categoryId: null, total: -1.5)]);
     expect(o.pockets.single.balance, 100.0);
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keepitsimple/api/session.dart';
 import 'package:keepitsimple/pages/dashboard_page.dart';
 import 'package:keepitsimple/theme.dart';
+import 'package:keepitsimple/widgets/category_donut_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 const longName = 'Holiday fund for a very long trip across many faraway countries';
@@ -32,19 +33,30 @@ Map<String, dynamic> overview({bool spending = true}) => {
       },
   ],
   'monthlyExpensesByCategory': [
-    if (spending) {'categoryId': 1, 'category': 'Food', 'total': -321.5},
+    if (spending) ...[
+      {'categoryId': 2, 'total': -200},
+      {'categoryId': 1001, 'total': -100},
+      {'categoryId': 9999, 'total': -21.5},
+    ],
   ],
   'expensesPerPocket': [
     for (final p in pockets) {'pocket': p, 'total': 0},
   ],
 };
 
+const categories = [
+  {'id': 2, 'key': 'Food', 'name': 'Food', 'color': '#4CAF50', 'icon': 'Utensils'},
+  {'id': 17, 'key': 'Other', 'name': 'Other', 'color': '#9E9E9E', 'icon': 'MoreHorizontal'},
+  {'id': 1001, 'key': null, 'name': 'Board games', 'color': '#123456', 'icon': 'Dices'},
+];
+
 class FakeSession extends Session {
-  FakeSession({this.failures = 0, this.empty = false, this.spending = true});
+  FakeSession({this.failures = 0, this.empty = false, this.spending = true, this.failCategories = false});
 
   int failures;
   final bool empty;
   final bool spending;
+  final bool failCategories;
 
   @override
   Future<dynamic> get(String path) async {
@@ -54,6 +66,7 @@ class FakeSession extends Session {
     }
     return switch (path) {
       '/api/pocket' => empty ? [] : pockets,
+      '/api/categories' => failCategories ? throw const ApiException(ApiErrorKind.unreachable) : categories,
       '/api/analytics/overview' => overview(spending: spending),
       _ => throw StateError(path),
     };
@@ -115,6 +128,22 @@ void main() {
     expect(find.text('€-12.30'), findsOneWidget);
   });
 
+  testWidgets('the donut shows system, custom and unknown categories', (tester) async {
+    await pump(tester, FakeSession(), height: 2400);
+    final donut = tester.widget<CategoryDonutCard>(find.byType(CategoryDonutCard));
+    expect(donut.categories.map((e) => (e.category.name, e.category.color, e.total)), [
+      ('Food', const Color(0xFF4CAF50), -200.0),
+      ('Board games', const Color(0xFF123456), -100.0),
+      ('Other', const Color(0xFF9E9E9E), -21.5),
+    ]);
+  });
+
+  testWidgets('categories that fail to load show the error state', (tester) async {
+    await pump(tester, FakeSession(failCategories: true));
+    expect(find.textContaining('Cannot reach the server'), findsOneWidget);
+    expect(find.text('Total balance'), findsNothing);
+  });
+
   testWidgets('chart has a summary and a touch shows one day only', (tester) async {
     await pump(tester, FakeSession(), height: 2400);
     expect(find.bySemanticsLabel('Expenses trend: this month €321.50, last month €200.00'), findsOneWidget);
@@ -148,7 +177,7 @@ void main() {
   });
 
   testWidgets('unreachable server, then Try again loads the data', (tester) async {
-    await pump(tester, FakeSession(failures: 2));
+    await pump(tester, FakeSession(failures: 3));
     expect(find.textContaining('Cannot reach the server'), findsOneWidget);
     await tester.ensureVisible(find.text('Try again'));
     await tester.tap(find.text('Try again'));
