@@ -25,7 +25,7 @@ export function MobileBottomNav() {
       aria-label="Primary"
       className="sticky bottom-0 z-40 shrink-0 border-t bg-background/95 backdrop-blur-sm md:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {routes.map((route) => (
           <MobileNavItem key={route.label} route={route} pathname={pathname} />
         ))}
