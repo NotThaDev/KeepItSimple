@@ -17,7 +17,8 @@ class PocketsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DataView<List<Pocket>>(
-    load: () => fetchPockets(session),
+    session: session,
+    load: fetchPockets,
     builder: (context, pockets) => pockets.isEmpty
         ? const Center(
             child: EmptyStateCard(

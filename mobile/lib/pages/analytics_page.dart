@@ -56,8 +56,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   }
 
   // Not the record `.wait`: its ParallelWaitError would hide the ApiException from DataView.
-  Future<(T, Categories)> _withCategories<T extends Object>(Future<T> analytics) async {
-    final results = await Future.wait<Object>([analytics, fetchCategories(widget.session)]);
+  Future<(T, Categories)> _withCategories<T extends Object>(Fetch get, Future<T> analytics) async {
+    final results = await Future.wait<Object>([analytics, fetchCategories(get)]);
     return (results[0] as T, results[1] as Categories);
   }
 
@@ -101,17 +101,20 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           child: switch (_view) {
             AnalyticsView.income => DataView<(IncomeAnalytics, Categories)>(
               key: key,
-              load: () => _withCategories(fetchIncomeAnalytics(session, month)),
+              session: session,
+              load: (get) => _withCategories(get, fetchIncomeAnalytics(get, month)),
               builder: (context, data) => IncomeView(analytics: data.$1, categories: data.$2, month: month),
             ),
             AnalyticsView.expense => DataView<(ExpenseAnalytics, Categories)>(
               key: key,
-              load: () => _withCategories(fetchExpenseAnalytics(session, month)),
+              session: session,
+              load: (get) => _withCategories(get, fetchExpenseAnalytics(get, month)),
               builder: (context, data) => ExpenseView(analytics: data.$1, categories: data.$2, month: month, now: now),
             ),
             AnalyticsView.saving => DataView<(SavingAnalytics, Categories)>(
               key: key,
-              load: () => _withCategories(fetchSavingAnalytics(session, month)),
+              session: session,
+              load: (get) => _withCategories(get, fetchSavingAnalytics(get, month)),
               builder: (context, data) => SavingView(analytics: data.$1, categories: data.$2, month: month),
             ),
           },

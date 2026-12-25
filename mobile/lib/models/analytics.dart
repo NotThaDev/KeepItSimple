@@ -177,14 +177,14 @@ class SavingAnalytics {
   final String currency;
 }
 
-Future<Map<String, dynamic>> _get(Session s, String view, int month) async =>
-    await s.get('/api/analytics/$view?month=$month') as Map<String, dynamic>;
+Future<Map<String, dynamic>> _get(Fetch get, String view, int month) async =>
+    await get('/api/analytics/$view?month=$month') as Map<String, dynamic>;
 
-Future<IncomeAnalytics> fetchIncomeAnalytics(Session s, int month) async =>
-    IncomeAnalytics.fromJson(await _get(s, 'income', month));
+Future<IncomeAnalytics> fetchIncomeAnalytics(Fetch get, int month) async =>
+    IncomeAnalytics.fromJson(await _get(get, 'income', month));
 
-Future<ExpenseAnalytics> fetchExpenseAnalytics(Session s, int month) async =>
-    ExpenseAnalytics.fromJson(await _get(s, 'expense', month));
+Future<ExpenseAnalytics> fetchExpenseAnalytics(Fetch get, int month) async =>
+    ExpenseAnalytics.fromJson(await _get(get, 'expense', month));
 
-Future<SavingAnalytics> fetchSavingAnalytics(Session s, int month) async =>
-    SavingAnalytics.fromJson(await _get(s, 'saving', month));
+Future<SavingAnalytics> fetchSavingAnalytics(Fetch get, int month) async =>
+    SavingAnalytics.fromJson(await _get(get, 'saving', month));

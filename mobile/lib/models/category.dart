@@ -47,6 +47,6 @@ class Categories {
   Category? byKey(String key) => _byId.values.where((c) => c.key == key).firstOrNull;
 }
 
-Future<Categories> fetchCategories(Session session) async => Categories([
-  for (final e in await session.get('/api/categories') as List<dynamic>) Category.fromJson(e as Map<String, dynamic>),
+Future<Categories> fetchCategories(Fetch get) async => Categories([
+  for (final e in await get('/api/categories') as List<dynamic>) Category.fromJson(e as Map<String, dynamic>),
 ]);
