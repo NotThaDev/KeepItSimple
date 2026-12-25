@@ -19,6 +19,12 @@ void main() {
     expect(Categories([])[null].name, 'Other');
   });
 
+  test('byKey finds a system category or gives null', () {
+    final categories = Categories([parse(2, 'Food', 'Food', '#4CAF50'), parse(1000, null, 'My dog', '#0d9488')]);
+    expect(categories.byKey('Food')?.id, 2);
+    expect(categories.byKey('Rent'), isNull);
+  });
+
   test('a bad colour is grey, not a crash', () {
     for (final color in ['', null, '#12', 'red', '#GGGGGG']) {
       expect(parse(1, null, 'x', color).color, const Color(0xFF9E9E9E));

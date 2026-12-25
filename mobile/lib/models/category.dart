@@ -43,6 +43,8 @@ class Categories {
 
   /// Unknown ids give "Other", as on the web.
   Category operator [](int? id) => _byId[id] ?? _other;
+
+  Category? byKey(String key) => _byId.values.where((c) => c.key == key).firstOrNull;
 }
 
 Future<Categories> fetchCategories(Session session) async => Categories([
