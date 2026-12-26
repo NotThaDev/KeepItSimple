@@ -49,6 +49,7 @@ The goal is a single app you can update in seconds and read at a glance: where s
 
 - **Backend**: ASP.NET Core 10 Web API + Entity Framework Core
 - **Frontend**: Next.js 16 (React 19) with Tailwind CSS 4
+- **Mobile**: Flutter (iPhone, view only)
 - **Database**: PostgreSQL (containerized, with pgAdmin)
 - **Package Manager**: bun for frontend, dotnet CLI for backend
 - **Orchestration**: process-compose starts the whole local stack
@@ -118,6 +119,7 @@ KeepItSimple/
 │   ├── components/          # UI components
 │   ├── lib/                 # API models and actions
 │   └── stores/              # Client state
+├── mobile/                  # Flutter app for iPhone
 ├── docker-compose.yml       # PostgreSQL + pgAdmin
 └── process-compose.yml      # Local stack orchestration
 ```
@@ -125,4 +127,5 @@ KeepItSimple/
 ## Documentation
 
 - [Frontend](./frontend/README.md) — UI, pages, and how to run it locally.
+- [Mobile](./mobile/README.md) — the iPhone app and how to run it.
 - [Backend](./backend/README.md) — API, data model, transaction import, and tests.
